@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Form 19 – Assistant d’expérience de maintenance</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f5fd1">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#f6f7f9;--fg:#1c2330;--muted:#5d6778;--card:#fff;--line:#d9dee7;--accent:#1f5fd1;--accent-fg:#fff;--warn:#fff3d6;--warnb:#e0a400;--err:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12161d;--fg:#e6eaf1;--muted:#9aa5b8;--card:#1a2029;--line:#2c3542;--accent:#6aa0ff;--accent-fg:#0b1220;--warn:#3a3112;--warnb:#c99a14;--err:#ff8a80}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12161d;--fg:#e6eaf1;--muted:#9aa5b8;--card:#1a2029;--line:#2c3542;--accent:#6aa0ff;--accent-fg:#0b1220;--warn:#3a3112;--warnb:#c99a14;--err:#ff8a80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:8px 0 4px}h2{font-size:1.05rem;margin:0 0 10px}
+.sub,.note{color:var(--muted);margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+label{display:flex;flex-direction:column;font-size:.85rem;color:var(--muted);gap:4px}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:8px 12px;cursor:pointer}
+button.p{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:600}
+button:disabled{opacity:.5;cursor:not-allowed}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.files{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:.85rem}
+.chip b{cursor:pointer;margin-left:6px}
+#status{min-height:1.4em;color:var(--muted)}#status.err{color:var(--err)}
+.scroll{overflow-x:auto}
+table.ed{border-collapse:collapse;width:100%;min-width:820px}
+table.ed th{font-size:.78rem;text-align:left;color:var(--muted);padding:4px}
+table.ed td{padding:3px;vertical-align:top}
+table.ed input,table.ed select,table.ed textarea{width:100%;padding:5px 6px}
+table.ed textarea{min-height:34px;resize:vertical}
+tr.chk td{background:var(--warn)}
+.sheet{background:#fff;color:#111;border:1px solid #bbb;border-radius:4px;padding:14px;margin:12px 0;overflow-x:auto}
+.sheet .ref{font-size:.7rem;color:#555}.sheet h3{margin:2px 0 8px;font-size:1rem}
+.sheet table{border-collapse:collapse;width:100%;min-width:640px;font-size:.8rem}
+.sheet th,.sheet td{border:1px solid #444;padding:3px 5px;text-align:center}
+.sheet td.l{text-align:left}.sheet tr{break-inside:avoid}
+.hd{display:flex;flex-wrap:wrap;gap:4px 24px;margin-bottom:8px;font-size:.85rem}
+.foot{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;font-size:.8rem}
+.foot div{border-bottom:1px solid #444;min-height:22px}
+.empty{color:var(--muted);padding:10px}
+.banner{border:1px solid var(--warnb);background:var(--warn);border-radius:10px;padding:10px 12px;margin:8px 0}.banner.err{border-color:var(--err)}
+.tabs{display:flex;gap:6px;margin:8px 0}.tabs button.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:600}
+@media print{.noprint{display:none!important}body{background:#fff}main{padding:0;max-width:none}.sheet{border:none;break-after:page;padding:0;margin:0}}
+</style>
+</head>
+<body>
+<main>
+<header class="noprint"><h1>Form 19 · Expérience de maintenance</h1>
+<p class="sub">Photographiez ou importez un techlog ou un workorder : Claude propose les lignes, vous corrigez, puis vous exportez.</p></header>
+<nav class="tabs noprint"><button id="t1" class="on">Expérience</button><button id="t2">Paramètres</button></nav>
+<div id="lic-banner" class="banner noprint" hidden></div>
+<section class="card noprint" id="settings" hidden><h2>Paramètres</h2>
+<p class="note">Ces informations sont enregistrées sur cet appareil et reprises dans le formulaire.</p>
+<div class="grid">
+<label>Nom du titulaire du logbook<input id="owner" autocomplete="name"></label>
+<label>Type d’aéronef par défaut<select id="dac"><option value="">Aucun</option><option>B737-400 / CFM56-3C</option><option>B737-800 / CFM56-7B</option><option>B747-400 / GE CF6</option><option>B747-400 / PW 4000</option><option>B757-200/300 / PW 2000</option><option>B757-200/300 / RR RB211</option><option>B767-200/300/400 / GE CF6</option></select></label>
+<label>Base ou Line par défaut<select id="defbl"><option value="">Non précisé</option><option>Base</option><option>Line</option></select></label>
+<label>Organisme de maintenance<input id="org"></label>
+<label>Nom du responsable<input id="resp"></label>
+<label>Fonction du responsable<input id="func"></label>
+<label>Code d’accès au serveur<input id="code" type="password" autocomplete="off"></label>
+</div><h3 style="margin:16px 0 8px;font-size:1rem">Licence Part-66</h3><div class="grid">
+<label>Numéro de licence<input id="lic" autocomplete="off"></label>
+<label>Date de délivrance<input id="lic_iss" placeholder="JJ MMM AAAA" autocomplete="off"></label>
+<label>Date d’échéance<input id="lic_exp" placeholder="JJ MMM AAAA" autocomplete="off"></label>
+<label style="flex-direction:row;align-items:center;gap:8px;color:var(--fg)"><input id="lic_alert" type="checkbox" style="width:auto"> M’alerter 3 mois avant l’échéance</label>
+</div><div class="bar"><button id="ics">Ajouter un rappel à mon calendrier (.ics)</button></div><p class="note" id="lic-info"></p>
+<p class="note">L’application ne peut pas envoyer de notification quand elle est fermée : l’alerte s’affiche en haut de la page à l’ouverture, et le fichier .ics crée un vrai rappel dans votre calendrier.</p><div>
+</div></section>
+<div id="tab-main">
+
+<section class="card noprint"><h2>1. Type d’aéronef</h2>
+<div class="grid">
+
+<label>Type d’aéronef (avion/moteur)<select id="ac"><option value="">— Choisir —</option><option>B737-400 / CFM56-3C</option><option>B737-800 / CFM56-7B</option><option>B747-400 / GE CF6</option><option>B747-400 / PW 4000</option><option>B757-200/300 / PW 2000</option><option>B757-200/300 / RR RB211</option><option>B767-200/300/400 / GE CF6</option></select></label>
+
+</div></section>
+
+<section class="card noprint"><h2>2. Documents à lire</h2>
+<div class="bar">
+<button id="cam">📷 Prendre une photo</button>
+<button id="imp">🖼️ Importer un scan (image ou PDF)</button>
+<input id="fcam" type="file" accept="image/*" capture="environment" hidden>
+<input id="ffile" type="file" accept="image/*,application/pdf" multiple hidden>
+</div>
+<div class="files" id="files"></div>
+<div class="bar"><button class="p" id="go" disabled>Lire les documents</button><button id="stop" hidden>Arrêter</button></div>
+<div id="status" role="status"></div>
+<p class="note">Les images sont envoyées à votre serveur, puis à l’API Claude pour lecture. Évitez les documents dont l’opérateur interdit la diffusion. Une page bien éclairée et à plat donne de meilleurs résultats.</p>
+</section>
+
+<section class="card noprint"><h2>3. Lignes proposées</h2>
+<p class="note">Les lignes sont enregistrées automatiquement sur cet appareil. Les lignes surlignées sont incertaines : vérifiez-les. Les cases FOT, SGH, R/I, MEL, TS, Base/Line et Perform/Supervise/Release restent à valider par vous.</p>
+<div class="scroll"><table class="ed"><thead><tr><th></th><th>Date</th><th>A/C Reg.</th><th>ATA</th><th>Task description</th><th>Nature</th><th>Maintenance</th><th>Activité</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="bar"><button id="add">+ Ajouter une ligne</button><button id="clear">Vider le tableau</button></div></section>
+
+<section class="card"><h2 class="noprint">4. Aperçu du formulaire</h2>
+<div class="bar noprint"><button class="p" id="pdf">Télécharger en PDF</button><button id="csv">Télécharger en CSV</button><span class="note" id="pdfmsg" style="margin:0"></span></div>
+<p class="note noprint">Le PDF est généré sur votre formulaire d’origine (DOC/L-PEL/0200-51-2, 6 lignes par page) ; cet aperçu à l’écran est indicatif. La date et la signature restent à compléter et à faire signer.</p>
+<div id="preview"></div></section>
+</div>
+</main>
+<script>
+// --- Adaptation hors Claude : lecture via /api/extract, téléchargements locaux ---
+const b2b=b=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(b)});
+window.claude={use:async n=>{
+  if(n==='downloads')return{save:async({filename,data})=>{
+    const type=/\.pdf$/i.test(filename)?'application/pdf':/\.csv$/i.test(filename)?'text/csv':'text/calendar';
+    const b=data instanceof Blob?data:new Blob([data],{type});
+    const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
+  if(n==='sample')return{limits:async()=>({images:true}),json:async(_p,o)=>{
+    const r=await fetch('/api/extract',{method:'POST',headers:{'Content-Type':'application/json','x-app-code':(document.querySelector('#code')||{}).value||''},body:JSON.stringify({image:await b2b(o.images[0]),owner:(document.querySelector('#owner')||{}).value||''}),signal:o.signal});
+    if(!r.ok)throw{code:r.status===401?'unauthorized':r.status===429?'rate_limited':'failed'};
+    return r.json()}};
+  return null}};
+const $=s=>document.querySelector(s);
+const ACT=['FOT','SGH','R/I','MEL','TS'],BL=['Base','Line'],ROLE=['Perform','Supervise','Release'];
+let rows=(()=>{try{const a=JSON.parse(localStorage.getItem('f19rows')||'[]');return Array.isArray(a)?a.map(r=>({date:String(r.date||''),reg:String(r.reg||''),ata:String(r.ata||''),task:String(r.task||''),act:String(r.act||''),bl:String(r.bl||''),role:String(r.role||''),chk:!!r.chk})):[]}catch(e){return[]}})(),files=[],sample=null,ctl=null;
+const el=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(a==='class')e.className=v;else if(a==='text')e.textContent=v;else if(a.startsWith('on'))e[a]=v;else e.setAttribute(a,v)}k.flat().forEach(c=>e.append(c));return e};
+const status=(m,err)=>{const s=$('#status');s.textContent=m||'';s.className=err?'err':''};
+const blank=()=>({date:'',reg:'',ata:'',task:'',act:'',bl:$('#defbl').value,role:'',chk:false});
+const KEYS=['owner','dac','defbl','org','resp','func','ac','lic','lic_iss','lic_exp','code'];
+try{KEYS.forEach(i=>{$('#'+i).value=localStorage.getItem('f19'+i)||''});if($('#dac').value)$('#ac').value=$('#dac').value}catch(e){}
+KEYS.forEach(i=>$('#'+i).addEventListener('input',()=>{try{localStorage.setItem('f19'+i,$('#'+i).value)}catch(e){}if(i==='dac'&&$('#dac').value)$('#ac').value=$('#dac').value;preview()}));
+
+function sel(opts,val,on){const s=el('select',{onchange:()=>on(s.value)},el('option',{value:'',text:'—'}),opts.map(o=>el('option',{value:o,text:o})));s.value=val;return s}
+function renderRows(){
+  const tb=$('#rows');tb.replaceChildren();
+  rows.forEach((r,i)=>{
+    const tr=el('tr',{class:r.chk?'chk':''});
+    const touch=()=>{if(r.chk){r.chk=false;tr.className=''}preview()};
+    const inp=(k,ph)=>{const x=el('input',{placeholder:ph||''});x.value=r[k];x.oninput=()=>{r[k]=x.value;touch()};if(k==='date')x.onblur=()=>{r.date=normD(x.value);x.value=r.date;preview()};return x};
+    const ta=el('textarea');ta.value=r.task;ta.oninput=()=>{r.task=ta.value;touch()};
+    tr.append(el('td',{text:r.chk?'⚠️':'',title:'À vérifier'}),el('td',{},inp('date','JJ MMM AAAA')),el('td',{},inp('reg')),el('td',{},inp('ata','ex. 32')),el('td',{},ta),
+      el('td',{},sel(ACT,r.act,v=>{r.act=v;touch()})),el('td',{},sel(BL,r.bl,v=>{r.bl=v;touch()})),el('td',{},sel(ROLE,r.role,v=>{r.role=v;touch()})),
+      el('td',{},el('button',{text:'✕',title:'Supprimer',onclick:()=>{rows.splice(i,1);renderRows();preview()}})));
+    tb.append(tr)});
+}
+const saveRows=()=>{try{localStorage.setItem('f19rows',JSON.stringify(rows))}catch(e){}};
+function preview(){saveRows();
+  const box=$('#preview');box.replaceChildren();
+  if(!rows.length){box.append(el('p',{class:'empty',text:'Aucune ligne pour l’instant : lisez un document ou ajoutez une ligne.'}));return}
+  const g={};rows.forEach(r=>{const k=(r.ata||'').trim()||'—';(g[k]=g[k]||[]).push(r)});
+  Object.keys(g).sort().forEach(k=>{
+    const mk=(c,v)=>el('td',{text:c===v?'×':''});
+    const th=(t,n)=>el('th',{text:t,colspan:n||1});
+    const body=g[k].map(r=>el('tr',{},el('td',{text:normD(r.date)}),el('td',{text:r.reg}),el('td',{class:'l',text:r.task}),ACT.map(a=>mk(a,r.act)),BL.map(a=>mk(a,r.bl)),ROLE.map(a=>mk(a,r.role))));
+    const foot=[['Date and signature:',''],['Maintenance organisation:',$('#org').value],['Name of responsible person:',$('#resp').value],['Function:',$('#func').value]].map(([t,v])=>el('div',{text:v?t+' '+v:t}));
+    box.append(el('div',{class:'sheet'},
+      el('div',{class:'ref',text:'DOC/L-PEL/0200-51-2, issue 3, 16/11/2020'}),el('h3',{text:'MAINTENANCE EXPERIENCE'}),
+      el('div',{class:'hd'},el('span',{text:'Logbook owner’s name : '+$('#owner').value}),el('span',{text:'Aircraft type : '+$('#ac').value}),el('span',{text:'ATA Chapter : '+(k==='—'?'':k)})),
+      el('table',{},el('thead',{},el('tr',{},th('Date'),th('A/C Reg.'),th('Task description'),th('Nature of experience',5),th('Type of maintenance',2),th('Type of activity',3)),
+        el('tr',{},el('th'),el('th'),el('th'),[...ACT,...BL,...ROLE].map(t=>th(t)))),el('tbody',{},body)),
+      el('p',{class:'ref',text:'Confirmation of the abovementioned experience'}),el('div',{class:'foot'},foot)));
+  });
+}
+function refresh(){$('#go').disabled=!sample||!files.length;
+  $('#files').replaceChildren(...files.map((f,i)=>el('span',{class:'chip',text:f.name||'photo'},el('b',{text:'✕',onclick:()=>{files.splice(i,1);refresh()}}))))}
+function addFiles(l){files.push(...Array.from(l));refresh()}
+$('#cam').onclick=()=>$('#fcam').click();$('#imp').onclick=()=>$('#ffile').click();
+$('#fcam').onchange=e=>{addFiles(e.target.files);e.target.value=''};$('#ffile').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('#add').onclick=()=>{rows.push(blank());renderRows();preview()};
+let clr=0;$('#clear').onclick=()=>{const b=$('#clear');if(!clr){b.textContent='Confirmer : tout effacer ?';clr=setTimeout(()=>{clr=0;b.textContent='Vider le tableau'},4000);return}clearTimeout(clr);clr=0;b.textContent='Vider le tableau';rows=[];renderRows();preview()};
+
+async function shrink(f){try{const bm=await createImageBitmap(f);const s=Math.min(1,2000/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||f),'image/jpeg',0.88))}catch(e){return f}}
+const COPY={unauthorized:'Code d’accès incorrect ou manquant : renseignez-le dans Paramètres.',not_granted:'Autorisation refusée : la lecture par Claude n’a pas été permise.',rate_limited:'Trop de demandes : patientez un instant avant de réessayer.',cancelled:'Lecture arrêtée.',invalid_json:'La réponse n’a pas pu être interprétée. Essayez avec une photo plus nette.',images_unavailable:'L’envoi d’images n’est pas disponible dans cette vue.',pdf_unavailable:'Ce PDF n’a pas pu être ouvert ici. Faites une capture d’écran de chaque page et importez les images.'};
+function prompt(){return `Tu lis la photo d’un techlog ou d’un workorder de maintenance aéronautique. Extrais chaque tâche de maintenance visible pour préparer un carnet d’expérience Part-66.
+Titulaire du carnet : « ${$('#owner').value||'inconnu'} ».
+Réponds UNIQUEMENT par un objet JSON : {"aircraft_type":"B737-400 / CFM56-3C|B737-800 / CFM56-7B|B747-400 / GE CF6|B747-400 / PW 4000|B757-200/300 / PW 2000|B757-200/300 / RR RB211|B767-200/300/400 / GE CF6|","rows":[{"date":"JJ/MM/AAAA","reg":"immatriculation","ata":"chapitre ATA sur 2 chiffres","task":"texte exact de la tâche, copié tel qu’écrit sur le document","act":"FOT|SGH|R/I|MEL|TS|","bl":"Base|Line|","role":"Perform|Supervise|Release|","chk":boolean}]}.
+Règles : n’invente rien, laisse "" ce qui n’est pas lisible. task : recopie mot pour mot le texte de la tâche ou de l’action corrective effectuée, exactement comme il est écrit (abréviations, majuscules, fautes, références et numéros inclus), sans résumer, traduire, corriger ni reformuler ; si un mot est illisible, écris [illisible] à sa place et mets chk à true. act : FOT = test fonctionnel/opérationnel, SGH = servicing/ground handling, R/I = dépose/repose, MEL = report/levée de défaut MEL, TS = dépannage. role : renseigne-le seulement si un nom, une signature ou un tampon correspond au titulaire, sinon "". chk = true quand une valeur est incertaine (écriture illisible, déduction de ta part). aircraft_type : exactement l’une des valeurs proposées, "" si absent ou incertain.`}
+
+const MAXP=15,PDFV='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const isPdf=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name||'');
+async function loadPdf(){
+  if(window.pdfjsLib)return window.pdfjsLib;
+  await new Promise((ok,ko)=>{const s=document.createElement('script');s.src=PDFV+'pdf.min.js';s.onload=ok;s.onerror=()=>ko({code:'pdf_unavailable'});document.head.append(s)});
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFV+'pdf.worker.min.js';
+  return window.pdfjsLib;
+}
+async function pdfPages(f){
+  try{
+    const lib=await loadPdf();
+    const doc=await lib.getDocument({data:await f.arrayBuffer()}).promise;
+    const out=[],n=Math.min(doc.numPages,MAXP);
+    for(let i=1;i<=n;i++){
+      const pg=await doc.getPage(i),v1=pg.getViewport({scale:1}),sc=Math.min(3,2000/Math.max(v1.width,v1.height)),vp=pg.getViewport({scale:sc});
+      const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+      const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+      await pg.render({canvasContext:x,viewport:vp}).promise;
+      out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',0.88)));
+    }
+    return {blobs:out,total:doc.numPages};
+  }catch(e){throw {code:'pdf_unavailable'}}
+}
+$('#go').onclick=async()=>{
+  ctl=new AbortController();$('#go').disabled=true;$('#stop').hidden=false;let n=0;
+  try{
+    const units=[];let trunc=false;
+    for(let i=0;i<files.length;i++){
+      status('Préparation du document '+(i+1)+'/'+files.length+'…');
+      if(isPdf(files[i])){const r=await pdfPages(files[i]);if(r.total>MAXP)trunc=true;r.blobs.forEach((b,k)=>units.push({b,label:files[i].name+' (page '+(k+1)+'/'+r.total+')'}))}
+      else units.push({b:await shrink(files[i]),label:files[i].name||'photo'});
+    }
+    for(let i=0;i<units.length;i++){
+      status('Lecture '+(i+1)+'/'+units.length+' : '+units[i].label+'…');
+      const b=units[i].b;
+      const d=await sample.json(prompt(),{images:[b],signal:ctl.signal,cache:false});
+      if(d&&!$('#ac').value&&Array.from($('#ac').options).some(o=>o.value&&o.value===d.aircraft_type))$('#ac').value=d.aircraft_type;
+      (d&&Array.isArray(d.rows)?d.rows:[]).forEach(x=>{n++;rows.push({date:normD(x.date||''),reg:x.reg||'',ata:String(x.ata||''),task:x.task||'',act:ACT.includes(x.act)?x.act:'',bl:BL.includes(x.bl)?x.bl:$('#defbl').value,role:ROLE.includes(x.role)?x.role:'',chk:!!x.chk})});
+      renderRows();preview();
+    }
+    files=[];status((n?n+' ligne(s) proposée(s). Vérifiez-les avant d’exporter.':'Aucune tâche lisible trouvée. Essayez une photo plus nette.')+(trunc?' PDF limité aux '+MAXP+' premières pages.':''));
+  }catch(e){status(COPY[e&&e.code]||'La lecture a échoué. Vous pouvez réessayer ou saisir les lignes à la main.',true)}
+  finally{$('#stop').hidden=true;ctl=null;refresh()}
+};
+$('#stop').onclick=()=>ctl&&ctl.abort();
+const loadJs=u=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ko;document.head.append(s)});
+$('#pdf').onclick=async()=>{
+  const msg=t=>{$('#pdfmsg').textContent=t};msg('');
+  if(!rows.length){msg('Ajoutez d’abord au moins une ligne.');return}
+  try{
+    if(!window.PDFLib)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js');
+    const{PDFDocument,StandardFonts,rgb}=window.PDFLib;
+    const tpl=await PDFDocument.load(await(await fetch('form19-template.pdf')).arrayBuffer());
+    const out=await PDFDocument.create();
+    const font=await out.embedFont(StandardFonts.Helvetica);
+    const H=595.32,ink=rgb(0,0,0);
+    const cl=s=>Array.from(String(s||'').replace(/[\r\t]+/g,' ')).map(ch=>{if(ch==='\n')return ch;try{font.encodeText(ch);return ch}catch(e){return '?'}}).join('');
+    const W=(t,sz)=>font.widthOfTextAtSize(t,sz);
+    const wrap=(t,w,sz)=>{const L=[];t.split('\n').forEach(par=>{let cur='';for(const word of par.split(' ').filter(Boolean)){const tr=cur?cur+' '+word:word;if(W(tr,sz)<=w){cur=tr;continue}if(cur)L.push(cur);cur=word;while(W(cur,sz)>w){let i=cur.length-1;while(i>1&&W(cur.slice(0,i),sz)>w)i--;L.push(cur.slice(0,i));cur=cur.slice(i)}}L.push(cur)});return L};
+    const ROWT=[193.2,237.6,282.1,326.6,371.0,415.5],BOT=[209.3,253.7,298.3,342.7,387.2,431.6];
+    const XS=[[516.8,531.5],[545.0,559.8],[573.3,588.1],[601.6,616.4],[630.0,644.7],[661.4,676.2],[696.1,710.9],[727.7,742.4],[756.0,770.7],[784.3,799.1]];
+    let cut=0;
+    const g={};rows.forEach(r=>{const k=(r.ata||'').trim()||'—';(g[k]=g[k]||[]).push(r)});
+    for(const k of Object.keys(g).sort()){
+      for(let s=0;s<g[k].length;s+=6){
+        const[cp]=await out.copyPages(tpl,[0]);const pg=out.addPage(cp);
+        const put=(t,x,top,sz,mw)=>{t=cl(t).replace(/\n/g,' ');if(!t)return;while(sz>6&&W(t,sz)>mw)sz-=0.5;pg.drawText(t,{x,y:H-top,size:sz,font,color:ink})};
+        put($('#owner').value,384,67.5,10,410);put($('#ac').value,106,93.3,10,322);put(k==='—'?'':k,690,93.3,10,106);
+        put($('#org').value,272,492.3,10,312);put($('#resp').value,272,510.6,10,312);put($('#func').value,272,529.1,10,312);
+        g[k].slice(s,s+6).forEach((r,i)=>{
+          const t0=ROWT[i];
+          put(normD(r.date),40,t0+25,9,70);put(r.reg,117,t0+25,9,82);
+          const txt=cl(r.task);let sz=9,L=wrap(txt,298,sz);
+          for(const z of [9,8,7,6.5,6]){sz=z;L=wrap(txt,298,sz);if(L.length*(sz+1.6)<=40)break}
+          const mx=Math.floor(40/(sz+1.6));if(L.length>mx){L=L.slice(0,mx);L[mx-1]=L[mx-1].slice(0,-3)+'...';cut++}
+          const bh=L.length*(sz+1.6),st=t0+(44.5-bh)/2+sz*0.85;
+          L.forEach((ln,j)=>pg.drawText(ln,{x:207,y:H-(st+j*(sz+1.6)),size:sz,font,color:ink}));
+          [...ACT.map(a=>a===r.act),...BL.map(a=>a===r.bl),...ROLE.map(a=>a===r.role)].forEach((on,c)=>{
+            if(!on)return;const[x0,x1]=XS[c],b=BOT[i],t=b-14.7,m=3.2;
+            [[x0+m,t+m,x1-m,b-m],[x0+m,b-m,x1-m,t+m]].forEach(([ax,ay,bx,by])=>pg.drawLine({start:{x:ax,y:H-ay},end:{x:bx,y:H-by},thickness:1.4,color:ink}));
+          });
+        });
+      }
+    }
+    const d=await claude.use('downloads');if(!d)throw 0;
+    await d.save({filename:'form19-maintenance-experience.pdf',data:await out.save()});
+    if(cut)msg(cut+' description(s) trop longue(s) ont été abrégées : raccourcissez-les ou répartissez-les sur deux lignes.');
+  }catch(e){msg('Le PDF n’a pas pu être généré ou enregistré ici. Vous pouvez utiliser Imprimer → Enregistrer en PDF dans votre navigateur (aperçu indicatif).')}
+};
+const tab=n=>{$('#settings').hidden=n!==2;$('#tab-main').hidden=n!==1;$('#t1').className=n===1?'on':'';$('#t2').className=n===2?'on':''};
+$('#t1').onclick=()=>tab(1);$('#t2').onclick=()=>tab(2);
+try{$('#lic_alert').checked=localStorage.getItem('f19lic_alert')!=='0'}catch(e){$('#lic_alert').checked=true}
+const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],p2=n=>String(n).padStart(2,'0'),fr=d=>p2(d.getDate())+' '+MON[d.getMonth()]+' '+d.getFullYear();
+const MR=[/^jan/,/^f[eé]v?/,/^mar/,/^a(pr|vr)/,/^ma[iy]/,/^juin|^jun/,/^juil|^jul/,/^a(ug|o[uû])/,/^sep/,/^oct/,/^nov/,/^d[eé]c/];
+const parseAny=s=>{s=String(s||'').trim();if(!s)return null;let y,m,d,a;
+  if(a=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)){y=+a[1];m=+a[2]-1;d=+a[3]}
+  else if(a=s.match(/^(\d{1,2})[\/.\-\s]+([A-Za-zÀ-ÿ]{3,}|\d{1,2})[\/.\-\s]+(\d{2}|\d{4})$/)){d=+a[1];y=+a[3];if(y<100)y+=2000;m=/^\d+$/.test(a[2])?+a[2]-1:MR.findIndex(r=>r.test(a[2].toLowerCase()))}
+  else return null;
+  const t=new Date(y,m,d);return m>=0&&m<12&&t.getFullYear()===y&&t.getMonth()===m&&t.getDate()===d?t:null};
+const parseD=parseAny,normD=s=>{const d=parseAny(s);return d?fr(d):s};
+const minus3=s=>{const b=parseAny(s),y=b.getFullYear(),m=b.getMonth()+1,d=b.getDate();const t=new Date(y,m-4,1),last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();return new Date(t.getFullYear(),t.getMonth(),Math.min(d,last))};
+function licCheck(){
+  const iso=$('#lic_exp').value,b=$('#lic-banner'),info=$('#lic-info');b.hidden=true;b.className='banner noprint';
+  if(!iso||!parseD(iso)){info.textContent=iso?'Date non reconnue : utilisez JJ MMM AAAA.':'';return}
+  const t=new Date();t.setHours(0,0,0,0);const e=parseD(iso),days=Math.round((e-t)/864e5);
+  info.textContent=days<0?'Licence expirée depuis '+(-days)+' jour(s).':'Échéance le '+fr(e)+' : dans '+days+' jour(s).';
+  if($('#lic_alert').checked&&t>=minus3(iso)){
+    b.textContent=days<0?'⚠️ Votre licence Part-66 a expiré le '+fr(e)+'.':days===0?'⚠️ Votre licence Part-66 expire aujourd’hui.':'⚠️ Votre licence Part-66 expire dans '+days+' jour(s), le '+fr(e)+'. Pensez à préparer son renouvellement.';
+    if(days<=0)b.classList.add('err');b.hidden=false}
+}
+['lic_iss','lic_exp'].forEach(i=>{const x=$('#'+i);x.value=normD(x.value);x.addEventListener('blur',()=>{x.value=normD(x.value);try{localStorage.setItem('f19'+i,x.value)}catch(e){}licCheck()})});
+['lic_exp','lic_alert'].forEach(i=>$('#'+i).addEventListener('input',()=>{if(i==='lic_alert'){try{localStorage.setItem('f19lic_alert',$('#lic_alert').checked?'1':'0')}catch(e){}}licCheck()}));
+$('#ics').onclick=async()=>{
+  const iso=$('#lic_exp').value;if(!iso||!parseD(iso)){$('#lic-info').textContent='Renseignez d’abord la date d’échéance (JJ MMM AAAA).';return}
+  const p2=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate()),nx=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),e=parseD(iso);
+  const ev=(id,title,d)=>['BEGIN:VEVENT','UID:'+id+'-'+ymd(e)+'@form19','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+ymd(d),'DTEND;VALUE=DATE:'+ymd(nx(d)),'SUMMARY:'+title,'DESCRIPTION:Échéance de la licence Part-66 le '+fr(e),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title,'TRIGGER:PT9H','END:VALARM','END:VEVENT'];
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Form19//FR',...ev('alerte','Licence Part-66 : échéance dans 3 mois',minus3(iso)),...ev('echeance','Licence Part-66 : échéance aujourd’hui',e),'END:VCALENDAR'].join('\r\n');
+  try{const d=await claude.use('downloads');if(!d)throw 0;await d.save({filename:'rappel-licence-part66.ics',data:new Blob([ics],{type:'text/calendar'})})}
+  catch(x){$('#lic-info').textContent='Le téléchargement n’est pas disponible ou a été refusé.'}
+};
+licCheck();
+if(!$('#owner').value)tab(2);
+
+$('#csv').onclick=async()=>{
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const lines=[['Logbook owner','Aircraft type','ATA','Date','A/C Reg.','Task description','Nature of experience','Type of maintenance','Type of activity'].map(q).join(';')];
+  rows.forEach(r=>lines.push([$('#owner').value,$('#ac').value,r.ata,normD(r.date),r.reg,r.task,r.act,r.bl,r.role].map(q).join(';')));
+  try{const d=await claude.use('downloads');if(!d)throw 0;await d.save({filename:'form19-experience.csv',data:new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv'})})}
+  catch(e){status('Le téléchargement n’est pas disponible ou a été refusé.',true)}
+};
+
+renderRows();preview();
+(async()=>{
+  try{sample=window.claude?await claude.use('sample'):null;if(sample){const l=await sample.limits();if(!l||!l.images)sample=null}}catch(e){sample=null}
+  if(!sample)status('La lecture automatique n’est pas disponible dans cette vue : vous pouvez saisir les lignes à la main.');
+  refresh();
+})();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
